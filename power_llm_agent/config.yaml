@@ -1,0 +1,48 @@
+# 电力大语音模型智能体 - 本地部署配置
+
+# demo_mode: true 时使用规则引擎，无需下载大模型即可验证工作流路由
+demo_mode: false
+
+models:
+  # 魔塔社区模型 ID（首次运行 scripts/download_models.py 下载到 models/ 目录）
+  llm:
+    backend: vllm  # 推理后端：vllm（GPU 加速）
+    modelscope_id: "qwen/Qwen2.5-1.5B-Instruct"
+    local_path: "models/llm"
+    max_new_tokens: 1024
+    temperature: 0.7
+    vllm:
+      tensor_parallel_size: 1        # GPU 数量（单卡设为 1）
+      gpu_memory_utilization: 0.9    # GPU 显存占用比例 (0~1)
+      dtype: "auto"                  # auto | float16 | bfloat16
+      max_model_len: 4096            # 最大上下文长度
+
+  embedding:
+    modelscope_id: "AI-ModelScope/bge-small-zh-v1.5"
+    local_path: "models/embedding"
+    device: "cuda"  # cuda | cpu
+
+  asr:
+    modelscope_id: "iic/SenseVoiceSmall"
+    local_path: "models/asr"
+
+vector_db:
+  base_path: "vector_db"
+  top_k: 3
+
+intents:
+  - user_profile
+  - fault_diagnosis
+  - energy_saving
+  - dispatch_decision
+  - other
+
+# RAG 检索开关：other 意图跳过 RAG
+rag_enabled_intents:
+  - user_profile
+  - fault_diagnosis
+  - energy_saving
+  - dispatch_decision
+
+knowledge_base:
+  data_path: "data/knowledge_base"
